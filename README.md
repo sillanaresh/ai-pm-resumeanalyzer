@@ -43,7 +43,30 @@ Built by [@abe238](https://x.com/abe238) | Full framework at [aipmframework.com]
 
 ---
 
-## 📦 Quick Start
+## 🌐 NEW: Web Interface (No Command Line Needed!)
+
+**Perfect for non-technical users!** We now have a beautiful web interface with drag-and-drop resume upload.
+
+### One-Click Launch
+
+```bash
+./launch-web-app.sh
+```
+
+Then visit **http://localhost:8080** in your browser. That's it!
+
+**Features:**
+- 🎨 Beautiful drag-and-drop interface
+- 📊 Real-time progress tracking
+- 💾 Download reports in HTML, Markdown, or JSON
+- ⚙️ Configure API keys through the web UI
+- 🐳 Docker support for easy deployment
+
+See [webapp/README.md](webapp/README.md) for full documentation.
+
+---
+
+## 📦 Command Line Quick Start (Advanced Users)
 
 ### Prerequisites
 
