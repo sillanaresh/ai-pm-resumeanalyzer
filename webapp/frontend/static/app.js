@@ -212,7 +212,7 @@ function showResults(result) {
     sessionStorage.setItem('reports', JSON.stringify(reports));
     sessionStorage.setItem('jobId', currentJobId);
 
-    window.location.href = '/results.html';
+    window.location.href = '/static/results.html';
 }
 
 // Load available providers

@@ -11,7 +11,7 @@ import asyncio
 import uuid
 from datetime import datetime
 
-from fastapi import FastAPI, File, UploadFile, HTTPException, BackgroundTasks, Query
+from fastapi import FastAPI, File, UploadFile, HTTPException, BackgroundTasks, Query, Request
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from fastapi.responses import HTMLResponse, FileResponse, JSONResponse
@@ -76,10 +76,9 @@ class SettingsUpdate(BaseModel):
 
 
 @app.get("/", response_class=HTMLResponse)
-async def root():
+async def root(request: Request):
     """Serve the main web interface"""
-    from fastapi import Request
-    return templates.TemplateResponse("index.html", {"request": Request})
+    return templates.TemplateResponse("index.html", {"request": request})
 
 
 @app.get("/health")
@@ -155,14 +154,15 @@ async def run_analysis(job_id: str, file_path: str, provider: str, model: Option
             cwd=str(ROOT_DIR)
         )
 
-        if result_proc.returncode != 0:
-            raise Exception(f"Analysis failed: {result_proc.stderr}")
-
         # Parse the JSON output - the analyzer generates files, we need to read them
-        # Find the most recent output files
+        # Find the most recent output files (wait a bit for file to be written)
+        await asyncio.sleep(1)
         output_files = sorted(OUTPUT_DIR.glob("*.json"), key=lambda x: x.stat().st_mtime, reverse=True)
+
         if not output_files:
-            raise Exception("No output files generated")
+            # If no files generated, show the actual error
+            error_msg = result_proc.stderr if result_proc.stderr else result_proc.stdout
+            raise Exception(f"No output files generated. Error: {error_msg}")
 
         json_path = output_files[0]
         with open(json_path, 'r') as f:
