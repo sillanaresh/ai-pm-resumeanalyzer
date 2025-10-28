@@ -20,10 +20,11 @@ from pydantic import BaseModel
 import aiofiles
 
 # Add parent directory to path to import analyzer
-sys.path.insert(0, str(Path(__file__).parent.parent.parent))
+ROOT_DIR = Path(__file__).parent.parent.parent
+sys.path.insert(0, str(ROOT_DIR))
 
-# Import the existing analyzer
-from bin.analyze import ResumeAnalyzer
+# We'll use the analyze script directly via subprocess
+ANALYZER_SCRIPT = ROOT_DIR / "bin" / "analyze"
 
 # Initialize FastAPI app
 app = FastAPI(
@@ -124,59 +125,57 @@ async def run_analysis(job_id: str, file_path: str, provider: str, model: Option
     """
     Background task to run resume analysis
     """
+    import subprocess
+    import json
+
     try:
         # Update status
         analysis_jobs[job_id]["status"] = "processing"
         analysis_jobs[job_id]["progress"] = 10
         analysis_jobs[job_id]["message"] = "Loading configuration..."
 
-        # Load environment variables
-        from dotenv import load_dotenv
-        load_dotenv()
-
-        # Get API key
-        api_key = os.getenv(f'{provider.upper()}_API_KEY')
-        if not api_key:
-            raise ValueError(f"No API key found for provider: {provider}")
-
         # Update progress
         analysis_jobs[job_id]["progress"] = 20
         analysis_jobs[job_id]["message"] = "Extracting resume text..."
 
-        # Initialize analyzer
-        analyzer = ResumeAnalyzer(api_provider=provider, api_key=api_key, model=model)
+        # Build command
+        cmd = [str(ANALYZER_SCRIPT), file_path, "--provider", provider]
+        if model:
+            cmd.extend(["--model", model])
 
         # Update progress
         analysis_jobs[job_id]["progress"] = 40
         analysis_jobs[job_id]["message"] = f"Analyzing with {provider.upper()}..."
 
-        # Run analysis
-        result = analyzer.analyze_resume(file_path, enable_vision=False)
+        # Run analysis using subprocess
+        result_proc = subprocess.run(
+            cmd,
+            capture_output=True,
+            text=True,
+            cwd=str(ROOT_DIR)
+        )
+
+        if result_proc.returncode != 0:
+            raise Exception(f"Analysis failed: {result_proc.stderr}")
+
+        # Parse the JSON output - the analyzer generates files, we need to read them
+        # Find the most recent output files
+        output_files = sorted(OUTPUT_DIR.glob("*.json"), key=lambda x: x.stat().st_mtime, reverse=True)
+        if not output_files:
+            raise Exception("No output files generated")
+
+        json_path = output_files[0]
+        with open(json_path, 'r') as f:
+            result = json.load(f)
 
         # Update progress
         analysis_jobs[job_id]["progress"] = 80
-        analysis_jobs[job_id]["message"] = "Generating reports..."
+        analysis_jobs[job_id]["message"] = "Reports generated!"
 
-        # Generate reports
-        from templates.output_generator import generate_markdown, generate_html
-
-        candidate_name = result.get('candidate_name', 'Candidate').replace(' ', '_')
-        timestamp = datetime.now().strftime('%Y%m%d_%H%M%S')
-        base_filename = f"{candidate_name}_{timestamp}"
-
-        # Generate markdown
-        md_path = OUTPUT_DIR / f"{base_filename}.md"
-        generate_markdown(result, md_path)
-
-        # Generate HTML
-        html_path = OUTPUT_DIR / f"{base_filename}.html"
-        generate_html(result, html_path)
-
-        # Save JSON
-        import json
-        json_path = OUTPUT_DIR / f"{base_filename}.json"
-        with open(json_path, 'w') as f:
-            json.dump(result, f, indent=2)
+        # Find the corresponding HTML and markdown files
+        base_name = json_path.stem
+        html_path = OUTPUT_DIR / f"{base_name}.html"
+        md_path = OUTPUT_DIR / f"{base_name}.md"
 
         # Update status to completed
         analysis_jobs[job_id]["status"] = "completed"
@@ -356,18 +355,18 @@ async def get_available_providers():
         "providers": {
             "openai": {
                 "name": "OpenAI",
-                "models": list(ResumeAnalyzer.AVAILABLE_MODELS["openai"].keys()),
-                "default": ResumeAnalyzer.DEFAULT_MODELS["openai"]
+                "models": ["gpt-5", "gpt-5-mini", "gpt-4o"],
+                "default": "gpt-5"
             },
             "anthropic": {
                 "name": "Anthropic",
-                "models": list(ResumeAnalyzer.AVAILABLE_MODELS["anthropic"].keys()),
-                "default": ResumeAnalyzer.DEFAULT_MODELS["anthropic"]
+                "models": ["claude-sonnet-4-5-20250929", "claude-haiku-4-5", "claude-opus-4-1"],
+                "default": "claude-sonnet-4-5-20250929"
             },
             "google": {
                 "name": "Google",
-                "models": list(ResumeAnalyzer.AVAILABLE_MODELS["google"].keys()),
-                "default": ResumeAnalyzer.DEFAULT_MODELS["google"]
+                "models": ["gemini-2.5-pro", "gemini-2.5-flash"],
+                "default": "gemini-2.5-pro"
             }
         }
     }
