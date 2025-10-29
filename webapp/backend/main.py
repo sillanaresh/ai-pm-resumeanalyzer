@@ -137,8 +137,12 @@ async def run_analysis(job_id: str, file_path: str, provider: str, model: Option
         analysis_jobs[job_id]["progress"] = 20
         analysis_jobs[job_id]["message"] = "Extracting resume text..."
 
-        # Build command
-        cmd = [str(ANALYZER_SCRIPT), file_path, "--provider", provider]
+        # Create job-specific output directory
+        job_output_dir = OUTPUT_DIR / job_id
+        job_output_dir.mkdir(parents=True, exist_ok=True)
+
+        # Build command with job-specific output directory
+        cmd = [str(ANALYZER_SCRIPT), file_path, "--provider", provider, "--output", str(job_output_dir)]
         if model:
             cmd.extend(["--model", model])
 
@@ -154,13 +158,11 @@ async def run_analysis(job_id: str, file_path: str, provider: str, model: Option
             cwd=str(ROOT_DIR)
         )
 
-        # Parse the JSON output - the analyzer generates files, we need to read them
-        # Find the most recent output files (wait a bit for file to be written)
+        # Parse the JSON output from job-specific directory
         await asyncio.sleep(1)
-        output_files = sorted(OUTPUT_DIR.glob("*.json"), key=lambda x: x.stat().st_mtime, reverse=True)
+        output_files = sorted(job_output_dir.glob("*.json"), key=lambda x: x.stat().st_mtime, reverse=True)
 
         if not output_files:
-            # If no files generated, show the actual error
             error_msg = result_proc.stderr if result_proc.stderr else result_proc.stdout
             raise Exception(f"No output files generated. Error: {error_msg}")
 
@@ -174,8 +176,8 @@ async def run_analysis(job_id: str, file_path: str, provider: str, model: Option
 
         # Find the corresponding HTML and markdown files
         base_name = json_path.stem
-        html_path = OUTPUT_DIR / f"{base_name}.html"
-        md_path = OUTPUT_DIR / f"{base_name}.md"
+        html_path = job_output_dir / f"{base_name}.html"
+        md_path = job_output_dir / f"{base_name}.md"
 
         # Update status to completed
         analysis_jobs[job_id]["status"] = "completed"
