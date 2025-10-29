@@ -229,7 +229,7 @@ async def analyze_resume(
         "file_id": file_id,
         "status": "pending",
         "progress": 0,
-        "message": "Initializing..."
+        "message": "Initializing...",
         "filename": file_path.name,
         "result": None,
         "error": None,
