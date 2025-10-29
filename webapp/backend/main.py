@@ -131,11 +131,12 @@ async def run_analysis(job_id: str, file_path: str, provider: str, model: Option
         # Update status
         analysis_jobs[job_id]["status"] = "processing"
         analysis_jobs[job_id]["progress"] = 10
-        analysis_jobs[job_id]["message"] = "Loading configuration..."
+        filename = analysis_jobs[job_id].get("filename", "resume")
+        analysis_jobs[job_id]["message"] = f"Loading configuration for {filename}..."
 
         # Update progress
         analysis_jobs[job_id]["progress"] = 20
-        analysis_jobs[job_id]["message"] = "Extracting resume text..."
+        analysis_jobs[job_id]["message"] = f"Extracting text from {filename}..."
 
         # Create job-specific output directory
         job_output_dir = OUTPUT_DIR / job_id
@@ -148,7 +149,7 @@ async def run_analysis(job_id: str, file_path: str, provider: str, model: Option
 
         # Update progress
         analysis_jobs[job_id]["progress"] = 40
-        analysis_jobs[job_id]["message"] = f"Analyzing with {provider.upper()}..."
+        analysis_jobs[job_id]["message"] = f"Analyzing {filename} with {provider.upper()}..."
 
         # Run analysis using subprocess
         result_proc = subprocess.run(
@@ -172,7 +173,7 @@ async def run_analysis(job_id: str, file_path: str, provider: str, model: Option
 
         # Update progress
         analysis_jobs[job_id]["progress"] = 80
-        analysis_jobs[job_id]["message"] = "Reports generated!"
+        analysis_jobs[job_id]["message"] = f"Analysis complete for {filename}!"
 
         # Find the corresponding HTML and markdown files
         base_name = json_path.stem
@@ -182,7 +183,7 @@ async def run_analysis(job_id: str, file_path: str, provider: str, model: Option
         # Update status to completed
         analysis_jobs[job_id]["status"] = "completed"
         analysis_jobs[job_id]["progress"] = 100
-        analysis_jobs[job_id]["message"] = "Analysis complete!"
+        analysis_jobs[job_id]["message"] = f"Results ready for {filename}!"
         analysis_jobs[job_id]["result"] = {
             "analysis": result,
             "reports": {
@@ -228,7 +229,8 @@ async def analyze_resume(
         "file_id": file_id,
         "status": "pending",
         "progress": 0,
-        "message": "Queued for analysis...",
+        "message": "Initializing..."
+        "filename": file_path.name,
         "result": None,
         "error": None,
         "created_at": datetime.now().isoformat()

@@ -585,6 +585,10 @@
                             <div class="upload-hint">PDF, DOC, DOCX, PNG, JPG • Max 10MB</div>
                         </div>
                         <input type="file" id="fileInput" accept=".pdf,.doc,.docx,.png,.jpg,.jpeg" onchange="handleFileSelect(event)">
+                        <div id="fileNameDisplay" style="display: none; margin-top: 16px; padding: 12px; background: #f0f9ff; border: 1px solid #0071e3; border-radius: 8px;">
+                            <div style="font-size: 13px; color: #6e6e73; margin-bottom: 4px;">Uploaded Resume:</div>
+                            <div id="fileName" style="font-size: 15px; font-weight: 600; color: #0071e3;"></div>
+                        </div>
                     </div>
 
                     <!-- Right Column: AI Settings -->

@@ -4,6 +4,7 @@ let currentFileId = null;
 let currentJobId = null;
 let pollInterval = null;
 let catchyLineInterval = null;
+let currentFileName = null;
 
 // Load providers and models on page load
 window.addEventListener('DOMContentLoaded', () => {
@@ -64,6 +65,10 @@ async function handleFile(file) {
     const uploadHint = document.querySelector('.upload-hint');
     uploadText.textContent = `✅ ${file.name}`;
     uploadHint.textContent = `${(file.size / 1024 / 1024).toFixed(2)} MB`;
+    
+    // Show filename display
+    document.getElementById('fileName').textContent = file.name;
+    document.getElementById('fileNameDisplay').style.display = 'block';
 
     // Upload file
     const formData = new FormData();
