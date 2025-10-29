@@ -9,21 +9,18 @@ RUN apt-get update && apt-get install -y \
 # Set working directory
 WORKDIR /app
 
-# Copy requirements
-COPY requirements.txt webapp/requirements.txt ./
+# Copy application code first
+COPY . .
 
 # Install Python dependencies
 RUN pip install --no-cache-dir -r requirements.txt && \
     pip install --no-cache-dir -r webapp/requirements.txt
 
-# Copy application code
-COPY . .
-
 # Create necessary directories
-RUN mkdir -p uploads output
+RUN mkdir -p uploads output webapp/backend/uploads webapp/backend/output
 
-# Expose port
+# Expose port (Render will override with $PORT)
 EXPOSE 8080
 
-# Start the web application
-CMD ["python", "webapp/backend/main.py"]
+# Start the web application using uvicorn
+CMD uvicorn webapp.backend.main:app --host 0.0.0.0 --port ${PORT:-8080}
