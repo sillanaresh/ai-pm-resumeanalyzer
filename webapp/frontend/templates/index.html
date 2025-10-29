@@ -109,6 +109,36 @@
             border: 1px solid rgba(0, 0, 0, 0.06);
         }
 
+        /* Two Column Layout */
+        .two-column-layout {
+            display: flex;
+            gap: 32px;
+            align-items: flex-start;
+        }
+
+        .left-column {
+            flex: 0 0 400px;
+        }
+
+        .right-column {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        /* Responsive: Stack on mobile */
+        @media (max-width: 768px) {
+            .two-column-layout {
+                flex-direction: column;
+            }
+
+            .left-column {
+                flex: 1;
+                width: 100%;
+            }
+        }
+
         .upload-area {
             border: 2px dashed #d2d2d7;
             border-radius: 16px;
@@ -237,54 +267,110 @@
             display: none;
             background: #ffffff;
             border-radius: 18px;
-            padding: 48px;
+            padding: 60px 48px;
             box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
             border: 1px solid rgba(0, 0, 0, 0.06);
+            text-align: center;
         }
 
         .progress-section.active {
             display: block;
         }
 
+        /* Loading Animation */
+        .loading-animation {
+            position: relative;
+            width: 120px;
+            height: 120px;
+            margin: 0 auto 32px;
+        }
+
+        .spinner-ring {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            border: 4px solid transparent;
+            border-top-color: #0071e3;
+            border-radius: 50%;
+            animation: spin 1.5s cubic-bezier(0.68, -0.55, 0.27, 1.55) infinite;
+        }
+
+        .spinner-ring:nth-child(2) {
+            width: 80%;
+            height: 80%;
+            top: 10%;
+            left: 10%;
+            border-top-color: #00aaff;
+            animation-delay: -0.5s;
+        }
+
+        .spinner-ring:nth-child(3) {
+            width: 60%;
+            height: 60%;
+            top: 20%;
+            left: 20%;
+            border-top-color: #5ac8fa;
+            animation-delay: -1s;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
         .progress-section h3 {
-            font-size: 24px;
+            font-size: 28px;
             font-weight: 600;
             color: #1d1d1f;
-            margin-bottom: 24px;
-            text-align: center;
-        }
-
-        .progress-bar-container {
-            width: 100%;
-            height: 8px;
-            background: #f5f5f7;
-            border-radius: 4px;
-            overflow: hidden;
-            margin: 24px 0;
-        }
-
-        .progress-bar {
-            height: 100%;
-            background: linear-gradient(90deg, #0071e3 0%, #00aaff 100%);
-            width: 0%;
-            transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1);
-            border-radius: 4px;
+            margin-bottom: 16px;
         }
 
         .progress-message {
-            text-align: center;
             color: #6e6e73;
-            font-size: 15px;
-            margin-top: 16px;
+            font-size: 16px;
+            margin-bottom: 24px;
             font-weight: 500;
         }
 
-        .progress-percent {
-            text-align: center;
-            font-size: 32px;
-            font-weight: 700;
-            color: #1d1d1f;
-            margin-top: 16px;
+        .catchy-lines-container {
+            margin-top: 32px;
+            background: linear-gradient(135deg, rgba(0, 113, 227, 0.05), rgba(0, 170, 255, 0.05));
+            border-radius: 12px;
+            border: 1px solid rgba(0, 113, 227, 0.1);
+            height: 60px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .catchy-lines-scroll {
+            display: flex;
+            flex-direction: column;
+            animation: scroll-up 18s linear infinite;
+        }
+
+        .catchy-line {
+            font-size: 15px;
+            color: #0071e3;
+            font-weight: 500;
+            height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            white-space: nowrap;
+        }
+
+        @keyframes scroll-up {
+            0% {
+                transform: translateY(0);
+            }
+            100% {
+                transform: translateY(-360px);
+            }
+        }
+
+        .catchy-lines-container:hover .catchy-lines-scroll {
+            animation-play-state: paused;
         }
 
         /* Modal */
@@ -467,7 +553,7 @@
     <!-- Navigation -->
     <nav class="nav">
         <div class="nav-brand">
-            AI PM <span>Analyzer</span>
+            AI PM <span>Eligibility Check</span>
         </div>
         <button class="settings-btn" onclick="openSettings()" title="Settings">
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -480,55 +566,72 @@
     <div class="container">
         <!-- Hero Section -->
         <div class="hero">
-            <h1>Evaluate AI PM candidates.<br><span class="gradient-text">Instantly.</span></h1>
+            <h1>Evaluates AI PM's eligibility<br><span class="gradient-text">based on 6 fundamental principles</span></h1>
             <p>Professional resume analysis powered by advanced AI. Get detailed insights in seconds.</p>
         </div>
 
         <!-- Upload Section -->
         <div id="uploadSection">
             <div class="upload-card">
-                <div class="upload-area" id="uploadArea" onclick="document.getElementById('fileInput').click()">
-                    <svg class="upload-icon" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
-                        <path d="M32 16V48M16 32H48" stroke="#0071e3" stroke-width="4" stroke-linecap="round"/>
-                        <rect x="8" y="8" width="48" height="48" rx="8" stroke="#d2d2d7" stroke-width="2"/>
-                    </svg>
-                    <div class="upload-text">Drop resume here or click to browse</div>
-                    <div class="upload-hint">PDF, DOC, DOCX, PNG, JPG • Max 10MB</div>
-                </div>
-                <input type="file" id="fileInput" accept=".pdf,.doc,.docx,.png,.jpg,.jpeg" onchange="handleFileSelect(event)">
-
-                <div class="options">
-                    <div class="option-group">
-                        <label for="providerSelect">AI Provider</label>
-                        <select id="providerSelect" onchange="loadModels()">
-                            <option value="openai">OpenAI GPT</option>
-                            <option value="anthropic">Anthropic Claude</option>
-                            <option value="google">Google Gemini</option>
-                        </select>
+                <div class="two-column-layout">
+                    <!-- Left Column: Resume Upload -->
+                    <div class="left-column">
+                        <div class="upload-area" id="uploadArea" onclick="document.getElementById('fileInput').click()">
+                            <svg class="upload-icon" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M32 16V48M16 32H48" stroke="#0071e3" stroke-width="4" stroke-linecap="round"/>
+                                <rect x="8" y="8" width="48" height="48" rx="8" stroke="#d2d2d7" stroke-width="2"/>
+                            </svg>
+                            <div class="upload-text">Drop resume here or click to browse</div>
+                            <div class="upload-hint">PDF, DOC, DOCX, PNG, JPG • Max 10MB</div>
+                        </div>
+                        <input type="file" id="fileInput" accept=".pdf,.doc,.docx,.png,.jpg,.jpeg" onchange="handleFileSelect(event)">
                     </div>
 
-                    <div class="option-group">
-                        <label for="modelSelect">Model Selection</label>
-                        <select id="modelSelect">
-                            <option value="">Default (Recommended)</option>
-                        </select>
-                    </div>
+                    <!-- Right Column: AI Settings -->
+                    <div class="right-column">
+                        <div class="option-group">
+                            <label for="providerSelect">AI Provider</label>
+                            <select id="providerSelect" onchange="loadModels()">
+                                <option value="openai">OpenAI GPT</option>
+                                <option value="anthropic">Anthropic Claude</option>
+                                <option value="google">Google Gemini</option>
+                            </select>
+                        </div>
 
-                    <button class="analyze-btn" id="analyzeBtn" onclick="startAnalysis()" disabled>
-                        Select a resume to begin
-                    </button>
+                        <div class="option-group">
+                            <label for="modelSelect">Model Selection</label>
+                            <select id="modelSelect">
+                                <option value="">Default (Recommended)</option>
+                            </select>
+                        </div>
+
+                        <button class="analyze-btn" id="analyzeBtn" onclick="startAnalysis()" disabled>
+                            Select a resume to begin
+                        </button>
+                    </div>
                 </div>
             </div>
         </div>
 
         <!-- Progress Section -->
         <div class="progress-section" id="progressSection">
-            <h3>Analyzing Resume</h3>
-            <div class="progress-percent" id="progressPercent">0%</div>
-            <div class="progress-bar-container">
-                <div class="progress-bar" id="progressBar"></div>
+            <div class="loading-animation">
+                <div class="spinner-ring"></div>
+                <div class="spinner-ring"></div>
+                <div class="spinner-ring"></div>
             </div>
-            <div class="progress-message" id="progressMessage">Initializing...</div>
+            <h3>Analyzing Resume</h3>
+            <div class="progress-message" id="progressMessage">Evaluating against 6 fundamental AI PM principles...</div>
+            <div class="catchy-lines-container">
+                <div class="catchy-lines-scroll">
+                    <div class="catchy-line">✨ Scanning for product execution excellence</div>
+                    <div class="catchy-line">🔍 Evaluating technical leadership signals</div>
+                    <div class="catchy-line">🎯 Analyzing business impact metrics</div>
+                    <div class="catchy-line">🚀 Checking for 0-to-1 product experience</div>
+                    <div class="catchy-line">💡 Reviewing systems thinking capabilities</div>
+                    <div class="catchy-line">🌟 Assessing building-in-public presence</div>
+                </div>
+            </div>
         </div>
     </div>
 

@@ -3,6 +3,7 @@
 let currentFileId = null;
 let currentJobId = null;
 let pollInterval = null;
+let catchyLineInterval = null;
 
 // Load providers and models on page load
 window.addEventListener('DOMContentLoaded', () => {
@@ -157,14 +158,12 @@ async function pollStatus() {
         const response = await fetch(`/api/status/${currentJobId}`);
         const data = await response.json();
 
-        // Update progress bar
-        const progressBar = document.getElementById('progressBar');
-        const progressPercent = document.getElementById('progressPercent');
+        // Update progress message
         const progressMessage = document.getElementById('progressMessage');
 
-        progressBar.style.width = `${data.progress}%`;
-        progressPercent.textContent = `${data.progress}%`;
-        progressMessage.textContent = data.message;
+        if (progressMessage && data.message) {
+            progressMessage.textContent = data.message;
+        }
 
         if (data.status === 'completed') {
             // Stop polling
