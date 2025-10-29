@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Analysis Results - AI PM Resume Analyzer</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Inter', 'SF Pro Display', 'Segoe UI', sans-serif;
+            background: #fafafa;
+            min-height: 100vh;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            padding-bottom: 60px;
+        }
+
+        .nav {
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: saturate(180%) blur(20px);
+            border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+            padding: 16px 24px;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .nav-brand {
+            font-size: 20px;
+            font-weight: 600;
+            color: #1d1d1f;
+        }
+
+        .nav-brand span {
+            color: #0071e3;
+        }
+
+        .back-btn {
+            background: #f5f5f7;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 15px;
+            font-weight: 500;
+            color: #1d1d1f;
+            font-family: inherit;
+            transition: background 0.2s ease;
+        }
+
+        .back-btn:hover {
+            background: #e8e8ed;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 40px auto;
+            padding: 0 24px;
+        }
+
+        /* Two Column Layout for Results */
+        .results-layout {
+            display: flex;
+            gap: 32px;
+            align-items: flex-start;
+            margin-bottom: 32px;
+        }
+
+        .left-column-score {
+            flex: 0 0 480px;
+        }
+
+        .right-column-details {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        @media (max-width: 968px) {
+            .results-layout {
+                flex-direction: column;
+            }
+
+            .left-column-score {
+                flex: 1;
+                width: 100%;
+            }
+        }
+
+        /* Score Hero Section */
+        .score-hero {
+            background: linear-gradient(135deg, #0071e3 0%, #00aaff 100%);
+            border-radius: 20px;
+            padding: 80px 48px;
+            text-align: center;
+            color: white;
+            box-shadow: 0 20px 40px rgba(0, 113, 227, 0.3);
+            min-height: 420px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .candidate-name {
+            font-size: 26px;
+            font-weight: 600;
+            opacity: 0.95;
+            margin-bottom: 32px;
+        }
+
+        .score-display {
+            font-size: 80px;
+            font-weight: 700;
+            line-height: 1;
+            margin-bottom: 16px;
+            text-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .score-label {
+            font-size: 17px;
+            opacity: 0.9;
+            font-weight: 500;
+        }
+
+        .decision-badge {
+            display: inline-block;
+            margin-top: 24px;
+            padding: 12px 32px;
+            border-radius: 100px;
+            font-weight: 600;
+            font-size: 17px;
+            backdrop-filter: blur(10px);
+        }
+
+        .badge-strong-screen {
+            background: rgba(255, 255, 255, 0.25);
+            border: 2px solid rgba(255, 255, 255, 0.5);
+        }
+
+        .badge-screen {
+            background: rgba(255, 255, 255, 0.2);
+            border: 2px solid rgba(255, 255, 255, 0.4);
+        }
+
+        .badge-maybe, .badge-no-screen {
+            background: rgba(0, 0, 0, 0.2);
+            border: 2px solid rgba(0, 0, 0, 0.3);
+        }
+
+        /* Section Cards */
+        .section-card {
+            background: white;
+            border-radius: 16px;
+            padding: 32px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
+            border: 1px solid rgba(0, 0, 0, 0.06);
+        }
+
+        .section-card h2 {
+            font-size: 22px;
+            font-weight: 700;
+            color: #1d1d1f;
+            margin-bottom: 20px;
+            letter-spacing: -0.02em;
+        }
+
+        /* Lists */
+        .item-list {
+            list-style: none;
+        }
+
+        .item-list li {
+            padding: 12px 16px;
+            margin: 10px 0;
+            border-radius: 10px;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        .strength-item {
+            background: #ecfdf5;
+            border-left: 4px solid #10b981;
+            color: #065f46;
+        }
+
+        .concern-item {
+            background: #fef3c7;
+            border-left: 4px solid #f59e0b;
+            color: #92400e;
+        }
+
+        /* Pillar Grid */
+        .pillar-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .pillar-card {
+            background: #f8f9fa;
+            padding: 24px;
+            border-radius: 14px;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            border: 1px solid rgba(0, 0, 0, 0.06);
+        }
+
+        .pillar-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08);
+        }
+
+        .pillar-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 14px;
+        }
+
+        .pillar-name {
+            font-size: 16px;
+            font-weight: 600;
+            color: #1d1d1f;
+            line-height: 1.3;
+            flex: 1;
+            margin-right: 12px;
+        }
+
+        .pillar-score {
+            font-size: 28px;
+            font-weight: 700;
+            color: #0071e3;
+            flex-shrink: 0;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 5px;
+            background: #e0e0e0;
+            border-radius: 3px;
+            overflow: hidden;
+            margin: 12px 0;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #0071e3 0%, #00aaff 100%);
+            transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+            border-radius: 3px;
+        }
+
+        .pillar-level {
+            display: inline-block;
+            padding: 5px 12px;
+            background: white;
+            color: #0071e3;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+
+        .pillar-evidence {
+            font-size: 14px;
+            color: #6e6e73;
+            line-height: 1.5;
+            margin-top: 10px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+            cursor: pointer;
+            transition: color 0.2s ease;
+        }
+
+        .pillar-evidence:hover {
+            color: #0071e3;
+        }
+
+        .pillar-card {
+            cursor: pointer;
+        }
+
+        /* Evidence Modal */
+        .evidence-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(10px);
+            z-index: 1000;
+            padding: 20px;
+            overflow-y: auto;
+        }
+
+        .evidence-modal.active {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .evidence-modal-content {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            max-width: 700px;
+            width: 100%;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            position: relative;
+            animation: slideIn 0.3s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .evidence-modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 24px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #f5f5f7;
+        }
+
+        .evidence-modal-title {
+            font-size: 24px;
+            font-weight: 700;
+            color: #1d1d1f;
+            flex: 1;
+        }
+
+        .evidence-modal-score {
+            font-size: 32px;
+            font-weight: 700;
+            color: #0071e3;
+            margin-left: 20px;
+        }
+
+        .evidence-modal-close {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: #f5f5f7;
+            border: none;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 24px;
+            color: #6e6e73;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+        }
+
+        .evidence-modal-close:hover {
+            background: #e8e8ed;
+            color: #1d1d1f;
+        }
+
+        .evidence-modal-level {
+            display: inline-block;
+            padding: 8px 16px;
+            background: #f0f9ff;
+            color: #0071e3;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 20px;
+        }
+
+        .evidence-modal-text {
+            font-size: 16px;
+            color: #1d1d1f;
+            line-height: 1.7;
+        }
+
+        /* Download Section */
+        .download-section {
+            display: flex;
+            gap: 16px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-top: 40px;
+            padding-top: 40px;
+            border-top: 1px solid rgba(0, 0, 0, 0.08);
+        }
+
+        .download-btn {
+            padding: 14px 28px;
+            background: #0071e3;
+            color: white;
+            text-decoration: none;
+            border-radius: 10px;
+            font-weight: 600;
+            font-size: 15px;
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .download-btn:hover {
+            background: #0077ed;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 113, 227, 0.3);
+        }
+
+        @media (max-width: 768px) {
+            .score-hero {
+                padding: 40px 32px;
+            }
+
+            .score-display {
+                font-size: 64px;
+            }
+
+            .pillar-grid {
+                grid-template-columns: 1fr;
+                gap: 16px;
+            }
+        }
+
+        @media (min-width: 769px) and (max-width: 1200px) {
+            .pillar-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+            .section-card {
+                padding: 28px 24px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <nav class="nav">
+        <div class="nav-brand">
+            AI PM <span>Eligibility Check</span>
+        </div>
+        <button class="back-btn" onclick="window.location.href='/'">Analyze Another</button>
+    </nav>
+
+    <div class="container">
+        <div class="results-layout">
+            <!-- Left Column: Score Box -->
+            <div class="left-column-score">
+                <div class="score-hero">
+                    <div class="candidate-name" id="candidateName">Loading...</div>
+                    <div class="score-display" id="totalScore">--/60</div>
+                    <div class="score-label">Overall Score</div>
+                    <div class="decision-badge" id="decisionBadge">--</div>
+                </div>
+            </div>
+
+            <!-- Right Column: Strengths & Improvements -->
+            <div class="right-column-details">
+                <div class="section-card">
+                    <h2>Key Strengths</h2>
+                    <ul class="item-list" id="strengthsList"></ul>
+                </div>
+
+                <div class="section-card">
+                    <h2>Areas for Improvement</h2>
+                    <ul class="item-list" id="concernsList"></ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="section-card">
+            <h2>Detailed Pillar Analysis</h2>
+            <div class="pillar-grid" id="pillarsGrid"></div>
+        </div>
+
+        <div class="download-section">
+            <a href="#" class="download-btn" id="downloadHtml">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                    <polyline points="7 10 12 15 17 10"></polyline>
+                    <line x1="12" y1="15" x2="12" y2="3"></line>
+                </svg>
+                HTML Report
+            </a>
+            <a href="#" class="download-btn" id="downloadMarkdown">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                    <polyline points="7 10 12 15 17 10"></polyline>
+                    <line x1="12" y1="15" x2="12" y2="3"></line>
+                </svg>
+                Markdown
+            </a>
+            <a href="#" class="download-btn" id="downloadJson">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                    <polyline points="7 10 12 15 17 10"></polyline>
+                    <line x1="12" y1="15" x2="12" y2="3"></line>
+                </svg>
+                JSON Data
+            </a>
+        </div>
+    </div>
+
+    <script>
+        window.addEventListener('DOMContentLoaded', () => {
+            const analysis = JSON.parse(sessionStorage.getItem('analysisResult'));
+            const reports = JSON.parse(sessionStorage.getItem('reports'));
+            const jobId = sessionStorage.getItem('jobId');
+
+            if (!analysis || !reports) {
+                alert('No analysis data found');
+                window.location.href = '/';
+                return;
+            }
+
+            displayResults(analysis, reports, jobId);
+        });
+
+        function displayResults(analysis, reports, jobId) {
+            document.getElementById('candidateName').textContent = analysis.candidate_name || 'Candidate';
+            document.getElementById('totalScore').textContent = `${analysis.total_score}/60`;
+
+            const decisionBadge = document.getElementById('decisionBadge');
+            decisionBadge.textContent = analysis.decision;
+            decisionBadge.className = 'decision-badge badge-' + analysis.decision.toLowerCase().replace(' ', '-');
+
+            const strengthsList = document.getElementById('strengthsList');
+            analysis.top_strengths.slice(0, 3).forEach(strength => {
+                const li = document.createElement('li');
+                li.className = 'strength-item';
+                li.textContent = strength;
+                strengthsList.appendChild(li);
+            });
+
+            const concernsList = document.getElementById('concernsList');
+            analysis.top_concerns.slice(0, 3).forEach(concern => {
+                const li = document.createElement('li');
+                li.className = 'concern-item';
+                li.textContent = concern;
+                concernsList.appendChild(li);
+            });
+
+            const pillarsGrid = document.getElementById('pillarsGrid');
+            Object.entries(analysis.pillars).forEach(([key, pillar]) => {
+                const card = document.createElement('div');
+                card.className = 'pillar-card';
+
+                const scorePercent = (pillar.score / 10) * 100;
+
+                card.innerHTML = `
+                    <div class="pillar-header">
+                        <div class="pillar-name">${pillar.name}</div>
+                        <div class="pillar-score">${pillar.score}<span style="font-size: 20px; opacity: 0.5;">/10</span></div>
+                    </div>
+                    <div class="pillar-level">${pillar.level}</div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: ${scorePercent}%"></div>
+                    </div>
+                    <div class="pillar-evidence">
+                        ${pillar.evidence.substring(0, 200)}${pillar.evidence.length > 200 ? '...' : ''}
+                    </div>
+                `;
+
+                // Make card clickable to show full evidence
+                card.addEventListener('click', () => {
+                    openEvidenceModal(
+                        pillar.name,
+                        `${pillar.score}/10`,
+                        pillar.level,
+                        pillar.evidence
+                    );
+                });
+
+                pillarsGrid.appendChild(card);
+            });
+
+            document.getElementById('downloadHtml').href = `/api/download/${jobId}/html`;
+            document.getElementById('downloadMarkdown').href = `/api/download/${jobId}/markdown`;
+            document.getElementById('downloadJson').href = `/api/download/${jobId}/json`;
+        }
+    </script>
+
+    <!-- Evidence Modal -->
+    <div class="evidence-modal" id="evidenceModal">
+        <div class="evidence-modal-content">
+            <button class="evidence-modal-close" onclick="closeEvidenceModal()">&times;</button>
+            <div class="evidence-modal-header">
+                <div class="evidence-modal-title" id="modalPillarName"></div>
+                <div class="evidence-modal-score" id="modalPillarScore"></div>
+            </div>
+            <div class="evidence-modal-level" id="modalPillarLevel"></div>
+            <div class="evidence-modal-text" id="modalPillarEvidence"></div>
+        </div>
+    </div>
+
+    <script>
+        // Open evidence modal
+        function openEvidenceModal(pillarName, pillarScore, pillarLevel, pillarEvidence) {
+            document.getElementById('modalPillarName').textContent = pillarName;
+            document.getElementById('modalPillarScore').textContent = pillarScore;
+            document.getElementById('modalPillarLevel').textContent = pillarLevel;
+            document.getElementById('modalPillarEvidence').textContent = pillarEvidence;
+            document.getElementById('evidenceModal').classList.add('active');
+        }
+
+        // Close evidence modal
+        function closeEvidenceModal() {
+            document.getElementById('evidenceModal').classList.remove('active');
+        }
+
+        // Close modal on background click
+        document.getElementById('evidenceModal').addEventListener('click', (e) => {
+            if (e.target.id === 'evidenceModal') {
+                closeEvidenceModal();
+            }
+        });
+
+        // Close modal on ESC key
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                closeEvidenceModal();
+            }
+        });
+    </script>
+</body>
+</html>
