@@ -165,7 +165,8 @@ async function startAnalysis() {
     // Check if user has configured API key when using own key
     if (!useFree) {
         try {
-            const settingsResp = await fetch('/api/settings');
+            // Add timestamp to prevent caching
+            const settingsResp = await fetch(`/api/settings?t=${Date.now()}`);
             const settings = await settingsResp.json();
             const hasAnyKey = settings.openai_configured || settings.anthropic_configured || settings.google_configured;
 

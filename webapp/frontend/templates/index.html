@@ -103,9 +103,9 @@
         .upload-card {
             background: #fffef5;
             border-radius: 18px;
-            padding: 48px;
+            padding: 32px;
             box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
-            margin-bottom: 24px;
+            margin-bottom: 0px;
             border: 1px solid rgba(0, 0, 0, 0.06);
         }
 
@@ -639,16 +639,7 @@
                         <div class="option-group">
                             <label style="display: block; margin-bottom: 12px;">Analysis Option</label>
                             <div style="display: flex; gap: 12px;">
-                                <label style="flex: 1; display: flex; align-items: center; padding: 12px; border: 2px solid #d2d2d7; border-radius: 10px; cursor: not-allowed; transition: all 0.2s ease; background: #f5f5f7; opacity: 0.6; position: relative;" class="tier-option" id="freeTierOption">
-                                    <input type="radio" name="tierOption" value="free" disabled style="display: none;">
-                                    <div style="flex: 1;">
-                                        <div style="font-weight: 600; color: #86868b; margin-bottom: 4px; display: flex; align-items: center; gap: 8px;">
-                                            Try Free Version
-                                            <span style="background: #FF9500; color: white; font-size: 10px; padding: 2px 8px; border-radius: 4px; font-weight: 600;">COMING SOON</span>
-                                        </div>
-                                        <div style="font-size: 12px; color: #86868b;">Powered by OpenRouter</div>
-                                    </div>
-                                </label>
+                                <!-- Own Key - LEFT -->
                                 <label style="flex: 1; display: flex; align-items: center; padding: 12px; border: 2px solid #0071e3; border-radius: 10px; cursor: pointer; transition: all 0.2s ease; background: rgba(0, 113, 227, 0.05);" class="tier-option tier-option-selected" id="ownKeyOption" onclick="toggleTierOption('own')">
                                     <input type="radio" name="tierOption" value="own" checked style="display: none;">
                                     <div style="flex: 1;">
@@ -660,6 +651,15 @@
                                             </span>
                                         </div>
                                     </div>
+                                </label>
+                                <!-- Free Version - RIGHT -->
+                                <label style="flex: 1; display: flex; align-items: center; justify-content: space-between; padding: 12px; border: 2px solid #d2d2d7; border-radius: 10px; cursor: not-allowed; transition: all 0.2s ease; background: #f5f5f7; opacity: 0.6;" class="tier-option" id="freeTierOption">
+                                    <input type="radio" name="tierOption" value="free" disabled style="display: none;">
+                                    <div>
+                                        <div style="font-weight: 600; color: #86868b; margin-bottom: 4px;">Try Free Version</div>
+                                        <div style="font-size: 12px; color: #86868b;">Powered by OpenRouter</div>
+                                    </div>
+                                    <span style="background: #FF9500; color: white; font-size: 10px; padding: 4px 10px; border-radius: 4px; font-weight: 600; white-space: nowrap;">COMING SOON</span>
                                 </label>
                             </div>
                         </div>
