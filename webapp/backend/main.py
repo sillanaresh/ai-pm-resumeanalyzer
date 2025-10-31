@@ -149,28 +149,29 @@ async def run_analysis(job_id: str, file_path: str, provider: str, model: Option
         # Build command with job-specific output directory
         cmd = [str(ANALYZER_SCRIPT), file_path, "--provider", provider, "--output", str(job_output_dir)]
 
-        # If using free tier, use OpenAI with a free/cheap model
+        # If using free tier, use OpenRouter
         if use_free_tier:
             cmd = [str(ANALYZER_SCRIPT), file_path, "--provider", "openai", "--output", str(job_output_dir)]
-            # Use gpt-4o-mini - it's very cheap and fast
-            cmd.extend(["--model", "gpt-4o-mini"])
+            # Get model from environment variable
+            openrouter_model = os.getenv('OPENROUTER_MODEL', 'qwen/qwen-2.5-7b-instruct')
+            cmd.extend(["--model", openrouter_model])
         elif model:
             cmd.extend(["--model", model])
 
         # Update progress
         analysis_jobs[job_id]["progress"] = 40
-        tier_text = "Free Tier" if use_free_tier else provider.upper()
+        tier_text = "Free Tier (OpenRouter)" if use_free_tier else provider.upper()
         analysis_jobs[job_id]["message"] = f"Analyzing {filename} with {tier_text}..."
 
         # Set environment variables
         env = os.environ.copy()
         if use_free_tier:
-            # Use the OPENAI_API_KEY from environment for free tier
-            # This is set in Render environment variables
-            pass
+            # CRITICAL: Set OPENAI_API_KEY to OpenRouter key for free tier
+            # This MUST override any existing OPENAI_API_KEY from .env
+            env['OPENAI_API_KEY'] = os.getenv('OPENROUTER_API_KEY', '')
+            print(f"🔧 Free tier: Setting OPENAI_API_KEY to OpenRouter key: {env['OPENAI_API_KEY'][:10]}...")
         else:
-            # When using own key, make sure we don't have conflicts
-            # The user's API keys are already in the .env file via settings
+            # When using own key, don't interfere with environment
             pass
 
         # Run analysis using subprocess
