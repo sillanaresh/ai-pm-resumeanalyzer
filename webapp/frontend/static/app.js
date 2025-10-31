@@ -10,6 +10,12 @@ let currentFileName = null;
 window.addEventListener('DOMContentLoaded', () => {
     loadProviders();
     checkAPISettings();
+
+    // Set default to free tier - hide provider/model selection
+    const providerGroup = document.getElementById('providerGroup');
+    const modelGroup = document.getElementById('modelGroup');
+    if (providerGroup) providerGroup.style.display = 'none';
+    if (modelGroup) modelGroup.style.display = 'none';
 });
 
 // Drag and drop handlers
@@ -381,13 +387,6 @@ async function saveSettings() {
 }
 
 async function checkAPISettings() {
-    // Removed auto-popup - users can now see home page first
-    // Settings modal only opens when user clicks settings button
-    try {
-        const response = await fetch('/api/settings');
-        const data = await response.json();
-        // Just check if settings are available, but don't show modal
-    } catch (error) {
-        console.error('Failed to check settings:', error);
-    }
+    // Completely disabled - no checks, no alerts, no popups
+    // Users can freely use the free tier or configure their own keys via settings button
 }
