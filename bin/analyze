@@ -321,6 +321,8 @@ class ResumeAnalyzer:
 
             # Check if this is actually an OpenRouter key (starts with sk-or-)
             is_openrouter = self.api_key.startswith('sk-or-')
+            print(f"🔍 Detected OpenRouter key: {is_openrouter}")
+            print(f"🎯 Model to use: {self.model}")
 
             # Set default model if not specified
             if not self.model:
@@ -332,6 +334,7 @@ class ResumeAnalyzer:
 
             # Initialize client with OpenRouter base URL if needed
             if is_openrouter:
+                print(f"✅ Initializing OpenRouter client with base_url and headers")
                 self.client = openai.OpenAI(
                     api_key=self.api_key,
                     base_url="https://openrouter.ai/api/v1",
@@ -1033,6 +1036,7 @@ For setup help, see README.md
 
     # Get API key
     api_key = os.getenv(f'{provider.upper()}_API_KEY')
+    print(f"🔑 API Key detected: {api_key[:10]}... (starts with: {api_key[:5] if api_key else 'None'})")
 
     # Check if resume file exists
     if not os.path.exists(args.resume):
