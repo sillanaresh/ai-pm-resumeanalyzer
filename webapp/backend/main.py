@@ -168,6 +168,11 @@ async def run_analysis(job_id: str, file_path: str, provider: str, model: Option
         if use_free_tier:
             # OpenRouter is OpenAI-compatible, set OPENAI_API_KEY to OpenRouter key
             env['OPENAI_API_KEY'] = os.getenv('OPENROUTER_API_KEY', '')
+        else:
+            # When using own key, remove OpenRouter env vars to avoid conflicts
+            # The user's API keys are already in the .env file via settings
+            env.pop('OPENROUTER_API_KEY', None)
+            env.pop('OPENROUTER_MODEL', None)
 
         # Run analysis using subprocess
         result_proc = subprocess.run(
