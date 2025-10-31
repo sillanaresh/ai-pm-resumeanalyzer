@@ -65,8 +65,9 @@ async function handleFile(file) {
     const uploadHint = document.querySelector('.upload-hint');
     uploadText.textContent = `✅ ${file.name}`;
     uploadHint.textContent = `${(file.size / 1024 / 1024).toFixed(2)} MB`;
-    
+
     // Show filename display
+    currentFileName = file.name;
     document.getElementById('fileName').textContent = file.name;
     document.getElementById('fileNameDisplay').style.display = 'block';
 
@@ -106,6 +107,46 @@ async function handleFile(file) {
     }
 }
 
+// Toggle tier option (free vs own key)
+function toggleTierOption(option) {
+    const freeTierOption = document.getElementById('freeTierOption');
+    const ownKeyOption = document.getElementById('ownKeyOption');
+    const providerGroup = document.getElementById('providerGroup');
+    const modelGroup = document.getElementById('modelGroup');
+
+    if (option === 'free') {
+        // Select free tier
+        freeTierOption.classList.add('tier-option-selected');
+        freeTierOption.style.border = '2px solid #10B981';
+        freeTierOption.style.background = 'rgba(16, 185, 129, 0.05)';
+        freeTierOption.querySelector('input').checked = true;
+
+        ownKeyOption.classList.remove('tier-option-selected');
+        ownKeyOption.style.border = '2px solid #d2d2d7';
+        ownKeyOption.style.background = 'transparent';
+        ownKeyOption.querySelector('input').checked = false;
+
+        // Hide provider and model selection
+        providerGroup.style.display = 'none';
+        modelGroup.style.display = 'none';
+    } else {
+        // Select own key
+        ownKeyOption.classList.add('tier-option-selected');
+        ownKeyOption.style.border = '2px solid #0071e3';
+        ownKeyOption.style.background = 'rgba(0, 113, 227, 0.05)';
+        ownKeyOption.querySelector('input').checked = true;
+
+        freeTierOption.classList.remove('tier-option-selected');
+        freeTierOption.style.border = '2px solid #d2d2d7';
+        freeTierOption.style.background = 'transparent';
+        freeTierOption.querySelector('input').checked = false;
+
+        // Show provider and model selection
+        providerGroup.style.display = 'block';
+        modelGroup.style.display = 'block';
+    }
+}
+
 // Start analysis
 async function startAnalysis() {
     if (!currentFileId) {
@@ -113,8 +154,9 @@ async function startAnalysis() {
         return;
     }
 
-    const provider = document.getElementById('providerSelect').value;
-    const model = document.getElementById('modelSelect').value;
+    const useFree = document.querySelector('input[name="tierOption"]:checked').value === 'free';
+    const provider = useFree ? 'openrouter' : document.getElementById('providerSelect').value;
+    const model = useFree ? '' : document.getElementById('modelSelect').value;
 
     try {
         // Hide upload section, show progress
@@ -124,7 +166,8 @@ async function startAnalysis() {
         // Start analysis
         const params = new URLSearchParams({
             file_id: currentFileId,
-            provider: provider
+            provider: provider,
+            use_free_tier: useFree
         });
 
         if (model) {
@@ -338,20 +381,12 @@ async function saveSettings() {
 }
 
 async function checkAPISettings() {
+    // Removed auto-popup - users can now see home page first
+    // Settings modal only opens when user clicks settings button
     try {
         const response = await fetch('/api/settings');
         const data = await response.json();
-
-        const hasAnyKey = data.openai_configured || data.anthropic_configured || data.google_configured;
-
-        if (!hasAnyKey) {
-            // Show settings modal if no keys configured
-            setTimeout(() => {
-                alert('⚠️ Please configure at least one API key in Settings to use the analyzer');
-                openSettings();
-            }, 1000);
-        }
-
+        // Just check if settings are available, but don't show modal
     } catch (error) {
         console.error('Failed to check settings:', error);
     }

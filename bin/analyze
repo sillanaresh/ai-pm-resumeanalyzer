@@ -319,15 +319,25 @@ class ResumeAnalyzer:
             if not self.api_key:
                 raise ValueError("OpenAI API key required")
 
+            # Check if this is actually an OpenRouter key (starts with sk-or-)
+            is_openrouter = self.api_key.startswith('sk-or-')
+
             # Set default model if not specified
             if not self.model:
                 self.model = self.DEFAULT_MODELS["openai"]
 
-            # Validate model
-            if self.model not in self.AVAILABLE_MODELS["openai"]:
+            # Validate model (skip validation for OpenRouter as it supports many models)
+            if not is_openrouter and self.model not in self.AVAILABLE_MODELS["openai"]:
                 raise ValueError(f"Unknown OpenAI model: {self.model}. Available: {', '.join(self.AVAILABLE_MODELS['openai'].keys())}")
 
-            self.client = openai.OpenAI(api_key=self.api_key)
+            # Initialize client with OpenRouter base URL if needed
+            if is_openrouter:
+                self.client = openai.OpenAI(
+                    api_key=self.api_key,
+                    base_url="https://openrouter.ai/api/v1"
+                )
+            else:
+                self.client = openai.OpenAI(api_key=self.api_key)
 
         elif self.api_provider == "anthropic":
             if not ANTHROPIC_AVAILABLE:

@@ -18,6 +18,10 @@ from fastapi.responses import HTMLResponse, FileResponse, JSONResponse
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 import aiofiles
+from dotenv import load_dotenv
+
+# Load environment variables
+load_dotenv()
 
 # Add parent directory to path to import analyzer
 ROOT_DIR = Path(__file__).parent.parent.parent
@@ -120,7 +124,7 @@ async def upload_resume(file: UploadFile = File(...)):
     }
 
 
-async def run_analysis(job_id: str, file_path: str, provider: str, model: Optional[str]):
+async def run_analysis(job_id: str, file_path: str, provider: str, model: Optional[str], use_free_tier: bool = False):
     """
     Background task to run resume analysis
     """
@@ -144,19 +148,34 @@ async def run_analysis(job_id: str, file_path: str, provider: str, model: Option
 
         # Build command with job-specific output directory
         cmd = [str(ANALYZER_SCRIPT), file_path, "--provider", provider, "--output", str(job_output_dir)]
-        if model:
+
+        # If using free tier, use OpenAI provider with OpenRouter credentials
+        # OpenRouter is OpenAI-compatible, so we just set the OPENAI_API_KEY env var
+        if use_free_tier:
+            cmd = [str(ANALYZER_SCRIPT), file_path, "--provider", "openai", "--output", str(job_output_dir)]
+            if os.getenv('OPENROUTER_MODEL'):
+                cmd.extend(["--model", os.getenv('OPENROUTER_MODEL')])
+        elif model:
             cmd.extend(["--model", model])
 
         # Update progress
         analysis_jobs[job_id]["progress"] = 40
-        analysis_jobs[job_id]["message"] = f"Analyzing {filename} with {provider.upper()}..."
+        tier_text = "Free Tier (OpenRouter)" if use_free_tier else provider.upper()
+        analysis_jobs[job_id]["message"] = f"Analyzing {filename} with {tier_text}..."
+
+        # Set environment variables
+        env = os.environ.copy()
+        if use_free_tier:
+            # OpenRouter is OpenAI-compatible, set OPENAI_API_KEY to OpenRouter key
+            env['OPENAI_API_KEY'] = os.getenv('OPENROUTER_API_KEY', '')
 
         # Run analysis using subprocess
         result_proc = subprocess.run(
             cmd,
             capture_output=True,
             text=True,
-            cwd=str(ROOT_DIR)
+            cwd=str(ROOT_DIR),
+            env=env
         )
 
         # Parse the JSON output from job-specific directory
@@ -205,7 +224,8 @@ async def analyze_resume(
     background_tasks: BackgroundTasks,
     file_id: str = Query(...),
     provider: str = Query("openai"),
-    model: Optional[str] = Query(None)
+    model: Optional[str] = Query(None),
+    use_free_tier: bool = Query(False)
 ):
     """
     Start resume analysis
@@ -237,7 +257,7 @@ async def analyze_resume(
     }
 
     # Start background analysis
-    background_tasks.add_task(run_analysis, job_id, str(file_path), provider, model)
+    background_tasks.add_task(run_analysis, job_id, str(file_path), provider, model, use_free_tier)
 
     return {"job_id": job_id}
 
@@ -306,14 +326,12 @@ async def download_report(job_id: str, format: str):
 @app.get("/api/settings")
 async def get_settings():
     """Get current API settings (masked)"""
-    from dotenv import load_dotenv
-    load_dotenv()
-
     return {
         "openai_configured": bool(os.getenv('OPENAI_API_KEY')),
         "anthropic_configured": bool(os.getenv('ANTHROPIC_API_KEY')),
         "google_configured": bool(os.getenv('GOOGLE_API_KEY')),
         "default_provider": os.getenv('DEFAULT_PROVIDER', 'openai'),
+        "free_tier_available": bool(os.getenv('OPENROUTER_API_KEY')),
         "available_providers": []
     }
 
