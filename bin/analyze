@@ -334,7 +334,11 @@ class ResumeAnalyzer:
             if is_openrouter:
                 self.client = openai.OpenAI(
                     api_key=self.api_key,
-                    base_url="https://openrouter.ai/api/v1"
+                    base_url="https://openrouter.ai/api/v1",
+                    default_headers={
+                        "HTTP-Referer": "https://ai-pm-analyzer.onrender.com",
+                        "X-Title": "AI PM Resume Analyzer"
+                    }
                 )
             else:
                 self.client = openai.OpenAI(api_key=self.api_key)
@@ -831,6 +835,9 @@ Return ONLY valid JSON, nothing else."""
             return analysis
 
         except Exception as e:
+            import traceback
+            error_details = traceback.format_exc()
+            print(f"❌ Full error details:\n{error_details}")
             raise Exception(f"AI analysis failed: {str(e)}")
 
     def analyze_resume(self, file_path, enable_vision=False):
