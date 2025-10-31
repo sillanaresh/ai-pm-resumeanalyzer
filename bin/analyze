@@ -866,9 +866,28 @@ Return ONLY valid JSON, nothing else."""
 
 
 def check_env_file():
-    """Check if .env file exists and has required keys"""
+    """Check if .env file exists and has required keys, or use environment variables"""
     env_path = Path.cwd() / '.env'
 
+    # First check if environment variables are already set (e.g., on Render, Heroku, etc.)
+    openai_key = os.getenv('OPENAI_API_KEY')
+    anthropic_key = os.getenv('ANTHROPIC_API_KEY')
+    google_key = os.getenv('GOOGLE_API_KEY')
+    openrouter_key = os.getenv('OPENROUTER_API_KEY')
+
+    # If we have environment variables, use them (common in production)
+    if openai_key or anthropic_key or google_key or openrouter_key:
+        print("✅ Using environment variables for API configuration")
+        available_providers = []
+        if openai_key or openrouter_key:
+            available_providers.append('openai')
+        if anthropic_key:
+            available_providers.append('anthropic')
+        if google_key:
+            available_providers.append('google')
+        return available_providers
+
+    # If no env vars, check for .env file (local development)
     if not env_path.exists():
         print("⚠️  No .env file found!")
         print("\nCreating .env template...")
@@ -909,7 +928,7 @@ DEFAULT_PROVIDER=openai
         print("\nFor detailed setup help, see README.md")
         sys.exit(0)
 
-    # Load environment variables
+    # Load environment variables from .env file
     load_dotenv(env_path)
 
     # Check which keys are available
