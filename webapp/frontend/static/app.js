@@ -11,11 +11,11 @@ window.addEventListener('DOMContentLoaded', () => {
     loadProviders();
     checkAPISettings();
 
-    // Set default to free tier - hide provider/model selection
+    // Default is now "Use Own Key" - show provider/model selection
     const providerGroup = document.getElementById('providerGroup');
     const modelGroup = document.getElementById('modelGroup');
-    if (providerGroup) providerGroup.style.display = 'none';
-    if (modelGroup) modelGroup.style.display = 'none';
+    if (providerGroup) providerGroup.style.display = 'block';
+    if (modelGroup) modelGroup.style.display = 'block';
 });
 
 // Drag and drop handlers
@@ -161,6 +161,23 @@ async function startAnalysis() {
     }
 
     const useFree = document.querySelector('input[name="tierOption"]:checked').value === 'free';
+
+    // Check if user has configured API key when using own key
+    if (!useFree) {
+        try {
+            const settingsResp = await fetch('/api/settings');
+            const settings = await settingsResp.json();
+            const hasAnyKey = settings.openai_configured || settings.anthropic_configured || settings.google_configured;
+
+            if (!hasAnyKey) {
+                alert('⚠️ Please configure your API key first!\n\nClick the ⚙️ settings icon at the top-right corner to add your API key.');
+                return;
+            }
+        } catch (error) {
+            console.error('Failed to check API settings:', error);
+        }
+    }
+
     const provider = useFree ? 'openrouter' : document.getElementById('providerSelect').value;
     const model = useFree ? '' : document.getElementById('modelSelect').value;
 
