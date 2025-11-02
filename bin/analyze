@@ -902,10 +902,17 @@ Return ONLY valid JSON, nothing else."""
         analysis = self.analyze_with_ai(resume_text, resume_image)
 
         # Add metadata about the analysis
+        # For OpenRouter models, use the model name directly since they're not in AVAILABLE_MODELS
+        is_openrouter = self.api_key.startswith('sk-or-')
+        if is_openrouter:
+            model_display_name = self.model
+        else:
+            model_display_name = self.AVAILABLE_MODELS[self.api_provider][self.model]['name']
+
         analysis['_metadata'] = {
             'provider': self.api_provider,
             'model': self.model,
-            'model_display_name': self.AVAILABLE_MODELS[self.api_provider][self.model]['name'],
+            'model_display_name': model_display_name,
             'visual_analysis': resume_image is not None
         }
 
