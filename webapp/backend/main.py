@@ -331,11 +331,22 @@ async def download_report(job_id: str, format: str):
 @app.get("/api/settings")
 async def get_settings():
     """Get current API settings (masked)"""
+    # Read directly from .env file to get latest saved values
+    env_path = Path(__file__).parent.parent.parent / '.env'
+    env_content = {}
+    if env_path.exists():
+        with open(env_path, 'r') as f:
+            for line in f:
+                line = line.strip()
+                if line and not line.startswith('#') and '=' in line:
+                    key, value = line.split('=', 1)
+                    env_content[key.strip()] = value.strip()
+
     return {
-        "openai_configured": bool(os.getenv('OPENAI_API_KEY')),
-        "anthropic_configured": bool(os.getenv('ANTHROPIC_API_KEY')),
-        "google_configured": bool(os.getenv('GOOGLE_API_KEY')),
-        "default_provider": os.getenv('DEFAULT_PROVIDER', 'openai'),
+        "openai_configured": bool(env_content.get('OPENAI_API_KEY')),
+        "anthropic_configured": bool(env_content.get('ANTHROPIC_API_KEY')),
+        "google_configured": bool(env_content.get('GOOGLE_API_KEY')),
+        "default_provider": env_content.get('DEFAULT_PROVIDER', 'openai'),
         "free_tier_available": bool(os.getenv('OPENROUTER_API_KEY')),
         "available_providers": []
     }
