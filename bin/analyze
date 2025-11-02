@@ -726,9 +726,16 @@ Return ONLY valid JSON, nothing else."""
 
         try:
             if self.api_provider == "openai":
-                # Prepare messages
+                # Check if using OpenRouter
+                is_openrouter_key = self.api_key.startswith('sk-or-')
+
+                # Prepare messages with stronger JSON instruction for OpenRouter
+                system_msg = "You are an expert AI PM hiring consultant. Return valid JSON only."
+                if is_openrouter_key:
+                    system_msg = "You are an expert AI PM hiring consultant. You MUST return ONLY valid JSON with no additional text before or after. Do not include markdown code blocks. Return raw JSON only."
+
                 messages = [
-                    {"role": "system", "content": "You are an expert AI PM hiring consultant. Return valid JSON only."}
+                    {"role": "system", "content": system_msg}
                 ]
 
                 # If image available, add vision analysis
@@ -849,8 +856,24 @@ Return ONLY valid JSON, nothing else."""
                 result = response.text
 
             # Parse JSON response
-            analysis = json.loads(result)
-            return analysis
+            try:
+                print(f"📝 Attempting to parse response (first 200 chars): {result[:200]}...")
+                analysis = json.loads(result)
+                print(f"✅ JSON parsing successful")
+                return analysis
+            except json.JSONDecodeError as json_err:
+                print(f"❌ JSON parsing failed: {str(json_err)}")
+                print(f"Raw response (first 500 chars):\n{result[:500]}")
+                # Try to extract JSON from markdown code blocks
+                if "```json" in result:
+                    print("🔧 Detected markdown code block, extracting JSON...")
+                    json_start = result.find("```json") + 7
+                    json_end = result.find("```", json_start)
+                    extracted = result[json_start:json_end].strip()
+                    print(f"Extracted JSON: {extracted[:200]}...")
+                    analysis = json.loads(extracted)
+                    return analysis
+                raise
 
         except Exception as e:
             import traceback
