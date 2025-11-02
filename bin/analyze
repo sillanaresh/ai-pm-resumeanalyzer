@@ -772,8 +772,17 @@ Return ONLY valid JSON, nothing else."""
                 if not self.model.startswith("gpt-5"):
                     params["temperature"] = 0.3
 
-                response = self.client.chat.completions.create(**params)
-                result = response.choices[0].message.content
+                # Make the API call with detailed error handling
+                try:
+                    print(f"📡 Making API call with params: model={params['model']}, has_response_format={'response_format' in params}")
+                    response = self.client.chat.completions.create(**params)
+                    result = response.choices[0].message.content
+                    print(f"✅ API call successful, got response")
+                except Exception as api_error:
+                    print(f"❌ API call failed with error: {type(api_error).__name__}: {str(api_error)}")
+                    import traceback
+                    print(f"Full traceback:\n{traceback.format_exc()}")
+                    raise
 
             elif self.api_provider == "anthropic":
                 # Prepare content blocks
