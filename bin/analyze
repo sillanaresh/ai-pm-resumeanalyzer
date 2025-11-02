@@ -756,11 +756,17 @@ Return ONLY valid JSON, nothing else."""
                 else:
                     messages.append({"role": "user", "content": prompt})
 
+                # Check if using OpenRouter
+                is_openrouter = self.api_key.startswith('sk-or-')
+
                 params = {
                     "model": self.model,
-                    "messages": messages,
-                    "response_format": {"type": "json_object"}
+                    "messages": messages
                 }
+
+                # OpenRouter doesn't support response_format parameter
+                if not is_openrouter:
+                    params["response_format"] = {"type": "json_object"}
 
                 # Only add temperature for non-GPT-5 models
                 if not self.model.startswith("gpt-5"):
